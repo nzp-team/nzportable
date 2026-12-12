@@ -91,7 +91,7 @@ printf " into \`/switch/\` and launch with Homebrew Launcher. Requires extra mem
 printf " so make sure to open HBLauncher by holding 'R' over an installed title!\n" >> changes.txt
 printf "* TI NSPIRE: Extract the .ZIP archive and sync contents to \`My Documents\`. \n" >> changes.txt
 printf "\n " >> changes.txt
-printf "\nYou can also play the WebGL version at https://nzp.gay/" >> changes.txt
+printf "\n* You can also play at https://nzp.gay/ or extract \`nzportable-web.zip\` to an HTTPS web server." >> changes.txt
 
 #
 # Start the packaging process
@@ -107,6 +107,7 @@ wget -nc https://github.com/nzp-team/assets/releases/download/newest/3ds-nzp-ass
 wget -nc https://github.com/nzp-team/assets/releases/download/newest/nspire-nzp-assets.zip
 
 # Vril
+wget -nc https://github.com/nzp-team/vril-engine/releases/download/bleeding-edge/web-nzp-sdl.zip || exit 1
 wget -nc https://github.com/nzp-team/vril-engine/releases/download/bleeding-edge/psp-nzp-eboot.zip
 wget -nc https://github.com/nzp-team/vril-engine/releases/download/bleeding-edge/ctr-nzp-3dsx.zip
 wget -nc https://github.com/nzp-team/vril-engine/releases/download/bleeding-edge/nspire-nzp-tns.zip
@@ -137,8 +138,8 @@ echo $BUILD_STRING > release_version.txt
 
 cd pc-assembly
 mkdir assets
-unzip -q ../pc-nzp-assets.zip -d assets/
-unzip -q ../standard-nzp-qc.zip -d assets/nzp/
+unzip -q ../pc-nzp-assets.zip -d assets/ || exit 1
+unzip -q ../standard-nzp-qc.zip -d assets/nzp/ || exit 1
 unzip -q ../linux-x86-nzp-sdl.zip -d $PWD
 mv nzportable nzportable32
 unzip -q ../linux-x86_64-nzp-sdl.zip -d $PWD
@@ -184,6 +185,10 @@ zip -q -r ../nzportable-win64.zip ./*
 cd ../
 mv nzportable-win64.zip ../out/
 cd ../
+
+# offload wasm work to a script since we have to
+# generate the asset manifest blarghhh
+python3 generate-web.py || exit 1
 
 #
 # Assemble PSP Builds

@@ -14,7 +14,7 @@ jobs:
       - name: Get apt ready
         run: |
           apt update
-          apt install -y zip unzip wget curl git jq
+          apt install -y zip unzip wget curl git jq python3
       - name: Assemble Archives
         continue-on-error: false
         working-directory: ./
@@ -22,7 +22,7 @@ jobs:
           ./generate-nightly.sh ${{ secrets.GITHUB_TOKEN }} ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Get Build Date
         id: date
-        run: echo "::set-output name=date::$(cat release_version.txt)"
+        run: echo "date=$(cat release_version.txt)" >> "$GITHUB_OUTPUT"
       - name: Delete Old Release
         uses: dev-drprasad/delete-tag-and-release@v0.2.1
         with:
@@ -33,7 +33,7 @@ jobs:
       - name: Wait ...
         run: sleep 10
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         continue-on-error: true
         id: attempt-1
         with:
@@ -56,11 +56,12 @@ jobs:
             ./out/nzportable-psp.zip
             ./out/nzportable-switch.zip
             ./out/nzportable-vita.zip
+            ./out/nzportable-web.zip
             ./out/nzportable-win32.zip
             ./out/nzportable-win64.zip
             ./out/build-version.txt
       - name: Release attempt 2
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         continue-on-error: true
         id: attempt-2
         if: steps.attempt-1.outcome == 'failure'
@@ -84,11 +85,12 @@ jobs:
             ./out/nzportable-psp.zip
             ./out/nzportable-switch.zip
             ./out/nzportable-vita.zip
+            ./out/nzportable-web.zip
             ./out/nzportable-win32.zip
             ./out/nzportable-win64.zip
             ./out/build-version.txt
       - name: Release attempt 3
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         continue-on-error: true
         id: attempt-3
         if: steps.attempt-2.outcome == 'failure'
@@ -112,11 +114,12 @@ jobs:
             ./out/nzportable-psp.zip
             ./out/nzportable-switch.zip
             ./out/nzportable-vita.zip
+            ./out/nzportable-web.zip
             ./out/nzportable-win32.zip
             ./out/nzportable-win64.zip
             ./out/build-version.txt
       - name: Release attempt 4
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         continue-on-error: true
         id: attempt-4
         if: steps.attempt-3.outcome == 'failure'
@@ -140,11 +143,12 @@ jobs:
             ./out/nzportable-psp.zip
             ./out/nzportable-switch.zip
             ./out/nzportable-vita.zip
+            ./out/nzportable-web.zip
             ./out/nzportable-win32.zip
             ./out/nzportable-win64.zip
             ./out/build-version.txt
       - name: Release attempt 5
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         continue-on-error: false
         id: attempt-5
         if: steps.attempt-4.outcome == 'failure'
@@ -168,6 +172,7 @@ jobs:
             ./out/nzportable-psp.zip
             ./out/nzportable-switch.zip
             ./out/nzportable-vita.zip
+            ./out/nzportable-web.zip
             ./out/nzportable-win32.zip
             ./out/nzportable-win64.zip
             ./out/build-version.txt
