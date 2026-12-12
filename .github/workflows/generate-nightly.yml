@@ -6,15 +6,9 @@ on:
   
 jobs:
   Generate-Nightly:
-    runs-on: ubuntu-latest
-    container:
-      image: sharkwouter/pspdev
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Get apt ready
-        run: |
-          apt update
-          apt install -y zip unzip wget curl git jq python3
       - name: Assemble Archives
         continue-on-error: false
         working-directory: ./
@@ -180,13 +174,10 @@ jobs:
   deploy-to-vitadb:
     name: Deploy to VitaDB
     if: github.ref == 'refs/heads/main' && github.repository_owner == 'nzp-team'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs:
       - Generate-Nightly
     steps:
-      - name: Install WGET, cURL
-        run: |
-          sudo apt update && sudo apt install -y wget curl
       - name: Upload to VitaDB
         env:
           VITADB_API_KEY: ${{ secrets.VITADB_API_KEY }}
@@ -200,13 +191,10 @@ jobs:
   deploy-to-itch:
     name: Deploy to itch.io
     if: github.ref == 'refs/heads/main' && github.repository_owner == 'nzp-team'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs:
       - Generate-Nightly
     steps:
-      - name: Install WGET
-        run: |
-          sudo apt update && sudo apt install -y wget
       - name: Download data
         run: |
           wget https://github.com/nzp-team/nzportable/releases/download/nightly/build-version.txt
